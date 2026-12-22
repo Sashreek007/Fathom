@@ -1,7 +1,7 @@
 // Tests for the build settings.
-#include <gtest/gtest.h>
-
 #include "common/build_config.h"
+
+#include <gtest/gtest.h>
 
 namespace common = fathom::common;
 

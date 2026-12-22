@@ -1,4 +1,4 @@
-# Builds and tests Fathom on every push, with and without the bug detectors.
+# On every push: tests Fathom with and without the bug detectors, and checks the style.
 name: CI
 
 on: push
@@ -26,3 +26,12 @@ jobs:
         run: scripts/dev.sh cmake --build build
       - name: Test
         run: scripts/dev.sh ctest --test-dir build --output-on-failure
+
+  format:
+    name: Format
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the project
+        uses: actions/checkout@v7
+      - name: Check the formatting
+        run: scripts/dev.sh bash -c 'find src tests -name "*.h" -o -name "*.cpp" | xargs clang-format --dry-run --Werror'

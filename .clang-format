@@ -1,0 +1,3 @@
+# How our C++ code is laid out. clang-format reads this file.
+BasedOnStyle: Google
+ColumnLimit: 100
