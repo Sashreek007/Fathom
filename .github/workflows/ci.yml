@@ -1,0 +1,17 @@
+# Builds and tests Fathom on every push.
+name: CI
+
+on: push
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the project
+        uses: actions/checkout@v7
+      - name: Set up the build folder
+        run: scripts/dev.sh cmake -S . -B build -G Ninja
+      - name: Build
+        run: scripts/dev.sh cmake --build build
+      - name: Test
+        run: scripts/dev.sh ctest --test-dir build --output-on-failure
