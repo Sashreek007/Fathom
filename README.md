@@ -30,4 +30,12 @@ scripts/dev.sh cmake -S . -B build -G Ninja
 scripts/dev.sh cmake --build build
 ```
 
+## Test
+
+Build first, since this only runs what was built last. If a test fails, it prints why.
+
+```bash
+scripts/dev.sh ctest --test-dir build --output-on-failure
+```
+
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out.

@@ -19,3 +19,5 @@ Inside a layer:
 - `src/<layer>/` holds everything else.
 
 So `#include "common/build_config.h"` says which layer a header comes from.
+
+The tests are in `tests/`, outside `src/`. Tests use the engine, and the engine never uses the tests.
