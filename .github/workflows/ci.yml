@@ -1,16 +1,27 @@
-# Builds and tests Fathom on every push.
+# Builds and tests Fathom on every push, with and without the bug detectors.
 name: CI
 
 on: push
 
 jobs:
   build-and-test:
+    name: Test (${{ matrix.name }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false  # if one fails, still finish the others
+      matrix:
+        include:
+          - name: normal
+            flags: ""
+          - name: memory
+            flags: -g -fsanitize=address,undefined -fno-sanitize-recover=all
+          - name: threads
+            flags: -g -fsanitize=thread
     steps:
       - name: Download the project
         uses: actions/checkout@v7
       - name: Set up the build folder
-        run: scripts/dev.sh cmake -S . -B build -G Ninja
+        run: scripts/dev.sh cmake -S . -B build -G Ninja -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
       - name: Build
         run: scripts/dev.sh cmake --build build
       - name: Test
