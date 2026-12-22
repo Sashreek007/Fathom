@@ -17,3 +17,17 @@ This opens a shell in a Linux container with the project folder at `/fathom`. To
 ```bash
 scripts/dev.sh g++ --version
 ```
+
+## Build
+
+Run these from the project folder. You only need the first one once, to set up the `build/` folder. Run the second one every time you want to build.
+
+```bash
+scripts/dev.sh cmake -S . -B build -G Ninja
+```
+
+```bash
+scripts/dev.sh cmake --build build
+```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out.
