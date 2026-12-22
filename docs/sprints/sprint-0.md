@@ -19,4 +19,4 @@ Each story has its own branch and a pull request into `sprint-0`. After the spri
 
 ## Daily check-in
 
-**Tue 22 Dec.** Planned the sprint, built the Linux container, set up the layered folders and CMake, added GoogleTest, then wrote the first tests, for the build settings. Next: CI. The sprint was planned for 21 December, so it's running a day late.
+**Tue 22 Dec.** Planned the sprint, built the Linux container, set up the layered folders and CMake, added GoogleTest, wrote the first tests, then set up CI. Next: the sprint review and retro. The sprint was planned for 21 December, so it's running a day late.

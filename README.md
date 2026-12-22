@@ -38,4 +38,28 @@ Build first, since this only runs what was built last. If a test fails, it print
 scripts/dev.sh ctest --test-dir build --output-on-failure
 ```
 
+## Checks
+
+GitHub runs these on every push. The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+| Check | What it looks for |
+|---|---|
+| Test (normal) | Wrong answers |
+| Test (memory) | Memory mistakes and undefined behaviour |
+| Test (threads) | Threads changing the same data at the same time |
+| Format | Code that doesn't match our style |
+| Lint | Likely bugs, and functions that are too long or tangled |
+
+To fix the formatting of every file:
+
+```bash
+scripts/dev.sh bash -c 'find src tests -name "*.h" -o -name "*.cpp" | xargs clang-format -i'
+```
+
+To run the lint check yourself:
+
+```bash
+scripts/dev.sh bash -c 'cmake -S . -B build/tidy -G Ninja -DCMAKE_CXX_CLANG_TIDY=clang-tidy && cmake --build build/tidy'
+```
+
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out.
