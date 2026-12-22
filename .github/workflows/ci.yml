@@ -35,3 +35,14 @@ jobs:
         uses: actions/checkout@v7
       - name: Check the formatting
         run: scripts/dev.sh bash -c 'find src tests -name "*.h" -o -name "*.cpp" | xargs clang-format --dry-run --Werror'
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the project
+        uses: actions/checkout@v7
+      - name: Set up the build folder
+        run: scripts/dev.sh cmake -S . -B build -G Ninja -DCMAKE_CXX_CLANG_TIDY=clang-tidy
+      - name: Check each file as it builds
+        run: scripts/dev.sh cmake --build build

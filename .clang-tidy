@@ -1,0 +1,12 @@
+# What clang-tidy looks for in our C++ code.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  readability-function-size,
+  readability-function-cognitive-complexity
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(src|tests)/'
+CheckOptions:
+  readability-function-size.LineThreshold: 60
+  readability-function-cognitive-complexity.Threshold: 15
