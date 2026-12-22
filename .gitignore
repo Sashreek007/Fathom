@@ -1,2 +1,5 @@
 # Personal learning notes (video lists, reading). Kept local, never committed.
 learning/
+
+# Build output.
+build/
