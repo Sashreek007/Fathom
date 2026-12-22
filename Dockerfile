@@ -8,6 +8,7 @@ FROM ubuntu:24.04
 # llvm                turns addresses in clang's crash reports into file and line
 # clang-format, tidy  code style and common mistakes
 # gdb                 the debugger
+# libgtest            GoogleTest, for writing tests
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
         ca-certificates \
@@ -19,6 +20,7 @@ RUN apt-get update \
         gdb \
         git \
         libclang-rt-18-dev \
+        libgtest-dev \
         llvm \
         ninja-build \
     && rm -rf /var/lib/apt/lists/*

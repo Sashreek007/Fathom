@@ -10,3 +10,6 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)  # Fathom uses headers, not C++20 modules
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 add_subdirectory(src)
+
+enable_testing()
+add_subdirectory(tests)
