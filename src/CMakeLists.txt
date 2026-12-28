@@ -16,7 +16,7 @@ add_library(fathom_core core/placeholder.cpp)
 target_include_directories(fathom_core PUBLIC core/include)
 target_link_libraries(fathom_core PUBLIC fathom_common)
 
-add_library(fathom_storage storage/placeholder.cpp)
+add_library(fathom_storage storage/fvecs.cpp)
 target_include_directories(fathom_storage PUBLIC storage/include)
 target_link_libraries(fathom_storage PUBLIC fathom_common)
 
