@@ -38,6 +38,22 @@ Build first, since this only runs what was built last. If a test fails, it print
 scripts/dev.sh ctest --test-dir build --output-on-failure
 ```
 
+### With the real dataset
+
+One test loads [SIFT1M](http://corpus-texmex.irisa.fr/), a public set of a million vectors. It's skipped if you don't have the files. To get them (168 MB, or 577 MB unpacked):
+
+```bash
+mkdir -p data
+```
+
+```bash
+curl -o data/sift.tar.gz ftp://ftp.irisa.fr/local/texmex/corpus/sift.tar.gz
+```
+
+```bash
+tar -xzf data/sift.tar.gz -C data
+```
+
 ## Checks
 
 GitHub runs these on every push. The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml).
