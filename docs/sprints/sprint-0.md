@@ -20,3 +20,9 @@ Each story has its own branch and a pull request into `sprint-0`. After the spri
 ## Daily check-in
 
 **Tue 22 Dec.** Planned the sprint, built the Linux container, set up the layered folders and CMake, added GoogleTest, wrote the first tests, then set up CI. Next: the sprint review and retro. The sprint was planned for 21 December, so it's running a day late.
+
+## Retro
+
+- **Went well:** the first C++ test got written, and the checks caught the bugs we planted on purpose.
+- **Didn't go well:** the CMake step had too much new material at once, and the sprint finished a day late.
+- **One change for Sprint 1:** say what's about to be built first, then build one small piece at a time.
