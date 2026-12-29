@@ -13,6 +13,8 @@ jobs:
         include:
           - name: normal
             flags: ""
+          - name: release
+            flags: -O3 -DNDEBUG  # the same as Release mode, the only build with the fast loops
           - name: memory
             flags: -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all  # far too slow without -O1
           - name: threads

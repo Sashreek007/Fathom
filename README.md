@@ -81,6 +81,7 @@ GitHub runs these on every push. The steps are in [.github/workflows/ci.yml](.gi
 | Check | What it looks for |
 |---|---|
 | Test (normal) | Wrong answers |
+| Test (release) | Wrong answers in the fast version |
 | Test (memory) | Memory mistakes and undefined behaviour |
 | Test (threads) | Threads changing the same data at the same time |
 | Format | Code that doesn't match our style |
