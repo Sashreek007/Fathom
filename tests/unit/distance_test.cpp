@@ -38,3 +38,12 @@ TEST(Distance, IsSmallerForABiggerInnerProduct) {
   EXPECT_LT(core::distance(core::Metric::kInnerProduct, query, good),
             core::distance(core::Metric::kInnerProduct, query, bad));
 }
+
+// The compiler works through long vectors 4 numbers at a time. 130 isn't a
+// multiple of 4, so this also checks the 2 left over at the end.
+TEST(Distance, CountsEveryNumberInALongVector) {
+  const std::vector<float> a(130, 1);
+  const std::vector<float> b(130, 3);
+  EXPECT_EQ(core::l2_squared(a, b), 520);     // 130 * (2 * 2)
+  EXPECT_EQ(core::inner_product(a, b), 390);  // 130 * (1 * 3)
+}

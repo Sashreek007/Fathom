@@ -6,10 +6,14 @@
 
 namespace fathom::core {
 
+// "omp simd" lets the compiler add several numbers at once. It needs our
+// permission because adding in a different order can change the rounding.
+
 float l2_squared(std::span<const float> a, std::span<const float> b) {
   assert(a.size() == b.size());
 
   float sum = 0;
+#pragma omp simd reduction(+ : sum)
   for (size_t i = 0; i < a.size(); ++i) {
     const float difference = a[i] - b[i];
     sum += difference * difference;
@@ -21,6 +25,7 @@ float inner_product(std::span<const float> a, std::span<const float> b) {
   assert(a.size() == b.size());
 
   float sum = 0;
+#pragma omp simd reduction(+ : sum)
   for (size_t i = 0; i < a.size(); ++i) {
     sum += a[i] * b[i];
   }

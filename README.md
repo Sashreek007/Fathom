@@ -72,6 +72,8 @@ scripts/dev.sh cmake --build build/release
 scripts/dev.sh build/release/tests/fathom_benchmarks
 ```
 
+The results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
 ## Checks
 
 GitHub runs these on every push. The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml).
