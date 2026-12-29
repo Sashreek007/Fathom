@@ -54,6 +54,24 @@ curl -o data/sift.tar.gz ftp://ftp.irisa.fr/local/texmex/corpus/sift.tar.gz
 tar -xzf data/sift.tar.gz -C data
 ```
 
+## Benchmark
+
+This times one distance call. It uses its own build folder, because the normal build isn't made for speed. Set it up once:
+
+```bash
+scripts/dev.sh cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
+```
+
+Then build it and run it:
+
+```bash
+scripts/dev.sh cmake --build build/release
+```
+
+```bash
+scripts/dev.sh build/release/tests/fathom_benchmarks
+```
+
 ## Checks
 
 GitHub runs these on every push. The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml).

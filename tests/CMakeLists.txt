@@ -13,3 +13,8 @@ target_compile_definitions(fathom_tests PRIVATE SIFT1M_FOLDER="${CMAKE_SOURCE_DI
 # Finds every TEST in the program and gives each one its own line in ctest.
 include(GoogleTest)
 gtest_discover_tests(fathom_tests)
+
+# Times small pieces of code. It isn't a test, so ctest doesn't run it.
+find_package(benchmark REQUIRED)
+add_executable(fathom_benchmarks benchmark/distance_benchmark.cpp)
+target_link_libraries(fathom_benchmarks PRIVATE fathom_core benchmark::benchmark)
