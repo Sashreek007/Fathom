@@ -5,7 +5,8 @@ Each pattern is marked in the code with its ID, so searching for `P6` finds ever
 | ID | Pattern | Where | Why |
 |---|---|---|---|
 | P2 | Strong types | [ids.h](../src/common/include/common/ids.h) | A vector's id can't be mixed up with a count or a position. |
-| P3 | Non-owning view | [dataset.h](../src/common/include/common/dataset.h) | Reading a vector doesn't copy its numbers. |
+| P3 | Non-owning view | [dataset.h](../src/common/include/common/dataset.h), [distance.h](../src/core/include/core/distance.h) | Reading or comparing vectors doesn't copy their numbers. |
 | P4 | Result type | [result.h](../src/common/include/common/result.h) | A missing or damaged file is an error the caller has to deal with, not a crash or a wrong answer. |
 | P6 | Layered modules | [src/CMakeLists.txt](../src/CMakeLists.txt) | Each layer can be tested alone, and search code never gets mixed up with sockets. |
+| P7 | Functional core | [distance.h](../src/core/include/core/distance.h) | The maths only takes numbers in and gives a number back, so testing it needs no files or servers. |
 | P9 | Configuration object | [build_config.h](../src/common/include/common/build_config.h) | Every build setting is in one place, and none hides in a global variable. |

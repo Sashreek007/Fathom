@@ -12,9 +12,10 @@
 add_library(fathom_common common/build_config.cpp)
 target_include_directories(fathom_common PUBLIC common/include)
 
-add_library(fathom_core core/placeholder.cpp)
+add_library(fathom_core core/distance.cpp)
 target_include_directories(fathom_core PUBLIC core/include)
 target_link_libraries(fathom_core PUBLIC fathom_common)
+target_compile_options(fathom_core PRIVATE -fopenmp-simd)  # allows "omp simd"
 
 add_library(fathom_storage storage/fvecs.cpp)
 target_include_directories(fathom_storage PUBLIC storage/include)
