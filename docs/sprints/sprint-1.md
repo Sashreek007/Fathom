@@ -20,4 +20,4 @@
 
 ## Daily check-in
 
-**Mon 28 Dec.** Started the sprint with SAS-76: the `Dataset` class, reading `.fvecs` and `.ivecs` files, refusing missing and damaged ones, and a test that loads the real SIFT1M files. Next: the distance functions (SAS-77). The sprint was planned for 25 to 27 December, so it's starting three days late.
+**Mon 28 Dec.** Started the sprint with SAS-76: the `Dataset` class, reading `.fvecs` and `.ivecs` files, refusing missing and damaged ones, and a test that loads the real SIFT1M files. Wrote both distances (SAS-77) and timed them. The compiler wasn't using vector instructions, so we allowed it to: a call went from 69 ns to 24 ns, with the same answers on SIFT1M. Next: the best-10 heap (SAS-78). The sprint was planned for 25 to 27 December, so it's starting three days late.
