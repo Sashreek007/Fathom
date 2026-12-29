@@ -12,7 +12,7 @@
 add_library(fathom_common common/build_config.cpp)
 target_include_directories(fathom_common PUBLIC common/include)
 
-add_library(fathom_core core/placeholder.cpp)
+add_library(fathom_core core/distance.cpp)
 target_include_directories(fathom_core PUBLIC core/include)
 target_link_libraries(fathom_core PUBLIC fathom_common)
 

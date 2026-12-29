@@ -5,8 +5,9 @@ add_executable(fathom_tests
     integration/sift1m_test.cpp
     unit/build_config_test.cpp
     unit/dataset_test.cpp
+    unit/distance_test.cpp
     unit/fvecs_test.cpp)
-target_link_libraries(fathom_tests PRIVATE fathom_common fathom_storage GTest::gtest_main)
+target_link_libraries(fathom_tests PRIVATE fathom_common fathom_core fathom_storage GTest::gtest_main)
 target_compile_definitions(fathom_tests PRIVATE SIFT1M_FOLDER="${CMAKE_SOURCE_DIR}/data/sift")
 
 # Finds every TEST in the program and gives each one its own line in ctest.
