@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <queue>
 #include <vector>
 
 #include "common/ids.h"
@@ -31,33 +30,38 @@ class TopK {
  public:
   explicit TopK(size_t k) : k_(k) {}
 
-  // Keeps this vector if it's one of the k closest so far.
+  // Keeps this vector if it's one of the k closest so far. Showing it the same
+  // vector again changes nothing.
   void add(common::VectorId id, float distance) {
     if (k_ == 0) return;
 
     // Most vectors are too far away. Skipping them here saves changing the heap.
     const bool is_full = heap_.size() == k_;
-    if (is_full && distance > heap_.top().distance) return;
+    if (is_full && distance > heap_.front().distance) return;
 
-    heap_.push(Neighbor{id, distance});
-    if (heap_.size() > k_) heap_.pop();  // throws out the farthest
+    // A vector near a border is in two partitions, so a search can see it twice.
+    for (const Neighbor& kept : heap_) {
+      if (kept.id == id) return;
+    }
+
+    heap_.push_back(Neighbor{id, distance});
+    std::push_heap(heap_.begin(), heap_.end(), FarthestOnTop{});
+    if (heap_.size() > k_) {  // throw out the farthest
+      std::pop_heap(heap_.begin(), heap_.end(), FarthestOnTop{});
+      heap_.pop_back();
+    }
   }
 
   // The vectors it kept, closest first.
   std::vector<Neighbor> sorted() const {
-    auto heap = heap_;  // a copy, because the only way to read a heap is to empty it
-    std::vector<Neighbor> result;
-    while (!heap.empty()) {
-      result.push_back(heap.top());
-      heap.pop();
-    }
-    std::reverse(result.begin(), result.end());  // the farthest came out first
+    auto result = heap_;
+    std::sort(result.begin(), result.end(), FarthestOnTop{});
     return result;
   }
 
  private:
   size_t k_;
-  std::priority_queue<Neighbor, std::vector<Neighbor>, FarthestOnTop> heap_;
+  std::vector<Neighbor> heap_;  // the farthest is always first
 };
 
 }  // namespace fathom::core

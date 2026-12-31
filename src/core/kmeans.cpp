@@ -16,7 +16,8 @@
 
 namespace fathom::core {
 
-size_t closest_centroid(std::span<const float> vector, const common::Dataset& centroids) {
+// The number of the centroid closest to this vector. In a tie, the first one.
+static size_t closest_centroid(std::span<const float> vector, const common::Dataset& centroids) {
   size_t closest = 0;
   float smallest = std::numeric_limits<float>::infinity();
   for (size_t i = 0; i < centroids.size(); ++i) {

@@ -55,3 +55,16 @@ TEST(TopK, KeepsTheLowestIdsInATie) {
   EXPECT_EQ(result[0].id.value, 2);
   EXPECT_EQ(result[1].id.value, 4);
 }
+
+TEST(TopK, KeepsAVectorOnlyOnce) {
+  core::TopK closest(2);
+  closest.add(common::VectorId{4}, 5);
+  closest.add(common::VectorId{4}, 5);
+  closest.add(common::VectorId{9}, 8);
+
+  const std::vector<core::Neighbor> result = closest.sorted();
+
+  ASSERT_EQ(result.size(), 2);
+  EXPECT_EQ(result[0].id.value, 4);
+  EXPECT_EQ(result[1].id.value, 9);
+}
