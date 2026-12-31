@@ -2,7 +2,7 @@
 
 A distributed vector search engine in C++20. It spreads a large collection of vectors across several servers and finds the ones most similar to a query.
 
-Fathom is at the very start: the build setup comes first, then search on one machine.
+Fathom is at an early stage. It can search a set of vectors on one machine by comparing the query with every one. Faster search comes next.
 
 ## Getting started
 
@@ -40,7 +40,7 @@ scripts/dev.sh ctest --test-dir build --output-on-failure
 
 ### With the real dataset
 
-One test loads [SIFT1M](http://corpus-texmex.irisa.fr/), a public set of a million vectors. It's skipped if you don't have the files. To get them (168 MB, or 577 MB unpacked):
+Two tests use [SIFT1M](http://corpus-texmex.irisa.fr/), a public set of a million vectors. They're skipped if you don't have the files. To get them (168 MB, or 577 MB unpacked):
 
 ```bash
 mkdir -p data
@@ -52,6 +52,12 @@ curl -o data/sift.tar.gz ftp://ftp.irisa.fr/local/texmex/corpus/sift.tar.gz
 
 ```bash
 tar -xzf data/sift.tar.gz -C data
+```
+
+One of the two searches all million vectors for 100 queries and checks the answers. That's too slow in the normal build, so it only runs in the release build. The next section sets that up. Then run:
+
+```bash
+scripts/dev.sh ctest --test-dir build/release --output-on-failure -R Sift1M
 ```
 
 ## Benchmark
