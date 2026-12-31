@@ -1,9 +1,13 @@
-// Reads the .fvecs and .ivecs files that public vector datasets come in.
+// Reads and writes the .fvecs and .ivecs files that public vector datasets come in.
 #include "storage/fvecs.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <fstream>
+#include <span>
 #include <utility>
+
+#include "write_file.h"
 
 namespace fathom::storage {
 
@@ -59,6 +63,19 @@ common::Result<std::vector<std::vector<common::VectorId>>> read_ivecs(const std:
     rows.back().push_back(common::VectorId{numbers[i]});
   }
   return rows;
+}
+
+std::optional<common::Error> write_fvecs(const std::string& path, const common::Dataset& vectors) {
+  const auto length = static_cast<uint32_t>(vectors.dimension());
+  const auto length_bytes = std::as_bytes(std::span(&length, 1));
+
+  std::vector<std::byte> bytes;
+  for (size_t i = 0; i < vectors.size(); ++i) {
+    const auto vector_bytes = std::as_bytes(vectors.get(i));
+    bytes.insert(bytes.end(), length_bytes.begin(), length_bytes.end());
+    bytes.insert(bytes.end(), vector_bytes.begin(), vector_bytes.end());
+  }
+  return write_file(path, bytes);
 }
 
 }  // namespace fathom::storage

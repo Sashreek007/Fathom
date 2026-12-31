@@ -18,8 +18,8 @@ target_include_directories(fathom_core PUBLIC core/include)
 target_link_libraries(fathom_core PUBLIC fathom_common)
 target_compile_options(fathom_core PUBLIC -fopenmp-simd)  # allows "omp simd" in distance.h
 
-add_library(fathom_storage storage/crc32c.cpp storage/fvecs.cpp storage/partition_file.cpp
-            storage/write_file.cpp)
+add_library(fathom_storage storage/crc32c.cpp storage/fvecs.cpp storage/index_folder.cpp
+            storage/partition_file.cpp storage/write_file.cpp)
 target_include_directories(fathom_storage PUBLIC storage/include)
 target_link_libraries(fathom_storage PUBLIC fathom_common)
 
