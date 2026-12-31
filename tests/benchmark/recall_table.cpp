@@ -64,7 +64,7 @@ static void print_table(const Sift1M& sift, const common::Dataset& centroids, fl
   const auto partitions =
       core::make_partitions(sift.base, centroids, {.border_copies = 2, .epsilon = epsilon});
   size_t stored = 0;
-  for (const core::Partition& partition : partitions) stored += partition.ids.size();
+  for (const common::Partition& partition : partitions) stored += partition.ids.size();
 
   std::printf("\nepsilon %g, %zu vectors stored\n", epsilon, stored);
   std::printf("%-12s %9s %11s\n", "nprobe", "recall@10", "time");

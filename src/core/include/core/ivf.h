@@ -7,18 +7,11 @@
 
 #include "common/build_config.h"
 #include "common/dataset.h"
-#include "common/ids.h"
+#include "common/partition.h"
 #include "core/distance.h"
 #include "core/top_k.h"
 
 namespace fathom::core {
-
-// The vectors that belong to one centroid. They're copied here so they sit
-// side by side in memory, because a search goes through all of them in order.
-struct Partition {
-  std::vector<common::VectorId> ids;  // ids[i] says which vector vectors.get(i) is
-  common::Dataset vectors;
-};
 
 // Pattern P7 (Functional core).
 // Puts every vector in the partition of its closest centroid. Partition i belongs
@@ -28,9 +21,9 @@ struct Partition {
 // search that opens only that one still finds it. A border is near if the other
 // centroid is at most `epsilon` further away: 0.1 means 10%. `border_copies` is
 // the most partitions one vector can be in, so 1 means no copies.
-std::vector<Partition> make_partitions(const common::Dataset& vectors,
-                                       const common::Dataset& centroids,
-                                       const common::BuildConfig& config);
+std::vector<common::Partition> make_partitions(const common::Dataset& vectors,
+                                               const common::Dataset& centroids,
+                                               const common::BuildConfig& config);
 
 // How to search. Both are plain numbers, so naming them in a struct stops a call
 // from mixing them up.
@@ -43,7 +36,7 @@ struct IvfSettings {
 // partitions whose centroids are closest to it. It can miss a vector that's in
 // another partition. A higher nprobe misses fewer, but takes longer.
 std::vector<Neighbor> ivf_search(Metric metric, const common::Dataset& centroids,
-                                 const std::vector<Partition>& partitions,
+                                 const std::vector<common::Partition>& partitions,
                                  std::span<const float> query, IvfSettings settings);
 
 }  // namespace fathom::core

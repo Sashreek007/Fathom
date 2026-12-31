@@ -11,6 +11,7 @@ add_executable(fathom_tests
     unit/fvecs_test.cpp
     unit/ivf_test.cpp
     unit/kmeans_test.cpp
+    unit/partition_file_test.cpp
     unit/placement_test.cpp
     unit/recall_test.cpp
     unit/top_k_test.cpp)
