@@ -11,6 +11,7 @@
 #include <iterator>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "storage/crc32c.h"
@@ -100,38 +101,55 @@ TEST(WritePartition, SaysWhenItCantWrite) {
 
 static const common::Partition kPartition{{{5}, {70}}, common::Dataset({1, 2, 3, 4, 5, 6}, 3)};
 
-TEST(ReadPartition, GivesBackWhatWasWritten) {
+TEST(OpenPartition, GivesBackWhatWasWritten) {
   const std::string path = testing::TempDir() + "there_and_back.fpart";
   ASSERT_FALSE(storage::write_partition(path, 9, kPartition).has_value());
 
-  const auto result = storage::read_partition(path, 9);
+  const auto result = storage::open_partition(path, 9);
 
   ASSERT_TRUE(result.ok()) << result.error();
-  const common::Partition& partition = result.value();
-  EXPECT_EQ(partition.ids, kPartition.ids);
-  ASSERT_EQ(partition.vectors.size(), 2);
-  ASSERT_EQ(partition.vectors.dimension(), 3);
+  const common::PartitionView& view = result.value().view;
+  ASSERT_EQ(view.ids.size(), 2);
+  EXPECT_EQ(view.ids[0], common::VectorId{5});
+  EXPECT_EQ(view.ids[1], common::VectorId{70});
+  ASSERT_EQ(view.dimension, 3);
+  ASSERT_EQ(view.numbers.size(), 6);
   for (size_t i = 0; i < 2; ++i) {
-    for (size_t j = 0; j < 3; ++j) {
-      EXPECT_EQ(partition.vectors.get(i)[j], kPartition.vectors.get(i)[j]);
-    }
+    for (size_t j = 0; j < 3; ++j) EXPECT_EQ(view.get(i)[j], kPartition.vectors.get(i)[j]);
   }
 }
 
-TEST(ReadPartition, GivesBackAnEmptyPartition) {
+TEST(OpenPartition, UsesTheFileWithoutCopyingIt) {
+  const std::string path = testing::TempDir() + "in_place.fpart";
+  ASSERT_FALSE(storage::write_partition(path, 9, kPartition).has_value());
+
+  auto result = storage::open_partition(path, 9);
+  ASSERT_TRUE(result.ok()) << result.error();
+  std::vector<storage::MappedPartition> partitions;
+  partitions.push_back(std::move(result).value());
+
+  // Still true after a move, because the file stays where it is in memory.
+  const storage::MappedPartition& partition = partitions[0];
+  const std::byte* start = partition.file.bytes().data();
+  EXPECT_EQ(std::as_bytes(partition.view.ids).data(), start + 64);
+  EXPECT_EQ(std::as_bytes(partition.view.numbers).data(), start + 128);
+  EXPECT_EQ(partition.view.get(1)[2], 6);
+}
+
+TEST(OpenPartition, GivesBackAnEmptyPartition) {
   const std::string path = testing::TempDir() + "empty_and_back.fpart";
   const common::Partition empty{{}, common::Dataset({}, 128)};
   ASSERT_FALSE(storage::write_partition(path, 3, empty).has_value());
 
-  const auto result = storage::read_partition(path, 3);
+  const auto result = storage::open_partition(path, 3);
 
   ASSERT_TRUE(result.ok()) << result.error();
-  EXPECT_TRUE(result.value().ids.empty());
-  EXPECT_EQ(result.value().vectors.size(), 0);
-  EXPECT_EQ(result.value().vectors.dimension(), 128);
+  EXPECT_TRUE(result.value().view.ids.empty());
+  EXPECT_TRUE(result.value().view.numbers.empty());
+  EXPECT_EQ(result.value().view.dimension, 128);
 }
 
-TEST(ReadPartition, RefusesAFileWithAnyChangedByte) {
+TEST(OpenPartition, RefusesAFileWithAnyChangedByte) {
   const std::string path = testing::TempDir() + "changed.fpart";
   ASSERT_FALSE(storage::write_partition(path, 9, kPartition).has_value());
   const std::string right = read_all(path);
@@ -140,38 +158,38 @@ TEST(ReadPartition, RefusesAFileWithAnyChangedByte) {
     std::string changed = right;
     changed[i] = static_cast<char>(changed[i] + 1);
     std::ofstream(path, std::ios::binary) << changed;
-    EXPECT_FALSE(storage::read_partition(path, 9).ok()) << "changed byte " << i;
+    EXPECT_FALSE(storage::open_partition(path, 9).ok()) << "changed byte " << i;
   }
 
   std::string changed = right;
   changed[130] = 9;  // inside the first vector
   std::ofstream(path, std::ios::binary) << changed;
-  EXPECT_EQ(storage::read_partition(path, 9).error(), path + " is damaged");
+  EXPECT_EQ(storage::open_partition(path, 9).error(), path + " is damaged");
 }
 
-TEST(ReadPartition, RefusesAFileThatIsCutShort) {
+TEST(OpenPartition, RefusesAFileThatIsCutShort) {
   const std::string path = testing::TempDir() + "short.fpart";
   ASSERT_FALSE(storage::write_partition(path, 9, kPartition).has_value());
 
   for (size_t size = std::filesystem::file_size(path); size-- > 0;) {
     std::filesystem::resize_file(path, size);
-    EXPECT_EQ(storage::read_partition(path, 9).error(), path + " is cut short");
+    EXPECT_EQ(storage::open_partition(path, 9).error(), path + " is cut short");
   }
 }
 
-TEST(ReadPartition, RefusesTheWrongFile) {
+TEST(OpenPartition, RefusesTheWrongFile) {
   const std::string path = testing::TempDir() + "wrong.fpart";
-  EXPECT_EQ(storage::read_partition("no_such_file.fpart", 9).error(),
-            "can't open no_such_file.fpart");
+  EXPECT_EQ(storage::open_partition("no_such_file.fpart", 9).error(),
+            "can't open no_such_file.fpart: No such file or directory");
 
   ASSERT_FALSE(storage::write_partition(path, 9, kPartition).has_value());
-  EXPECT_EQ(storage::read_partition(path, 8).error(), path + " holds another partition");
+  EXPECT_EQ(storage::open_partition(path, 8).error(), path + " holds another partition");
 
   std::string newer = read_all(path);
   newer[4] = 2;  // the version
   std::ofstream(path, std::ios::binary) << newer;
-  EXPECT_EQ(storage::read_partition(path, 9).error(), path + " has an unknown version");
+  EXPECT_EQ(storage::open_partition(path, 9).error(), path + " has an unknown version");
 
   std::ofstream(path, std::ios::binary) << std::string(200, 'x');
-  EXPECT_EQ(storage::read_partition(path, 9).error(), path + " isn't a partition file");
+  EXPECT_EQ(storage::open_partition(path, 9).error(), path + " isn't a partition file");
 }

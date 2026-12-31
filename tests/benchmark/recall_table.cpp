@@ -63,6 +63,7 @@ static void print_row(const std::string& name, const Sift1M& sift, size_t query_
 static void print_table(const Sift1M& sift, const common::Dataset& centroids, float epsilon) {
   const auto partitions =
       core::make_partitions(sift.base, centroids, {.border_copies = 2, .epsilon = epsilon});
+  const auto views = common::views_of(partitions);
   size_t stored = 0;
   for (const common::Partition& partition : partitions) stored += partition.ids.size();
 
@@ -71,7 +72,7 @@ static void print_table(const Sift1M& sift, const common::Dataset& centroids, fl
   // 11, 13, 16 and 21 are the first to reach 0.95, for epsilon 0.1, 0.05, 0.02 and 0.
   for (const size_t nprobe : {1, 2, 4, 8, 11, 13, 16, 21, 24, 32, 64}) {
     print_row(std::to_string(nprobe), sift, sift.queries.size(), [&](std::span<const float> query) {
-      return core::ivf_search(core::Metric::kL2, centroids, partitions, query,
+      return core::ivf_search(core::Metric::kL2, centroids, views, query,
                               {.k = 10, .nprobe = nprobe});
     });
   }

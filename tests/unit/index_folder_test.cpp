@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
@@ -47,9 +48,9 @@ TEST(WriteIndex, SavesThePartitionsAndCentroids) {
 
   ASSERT_FALSE(error.has_value());
   for (uint32_t i = 0; i < 4; ++i) {
-    const auto partition = storage::read_partition(folder + "/" + std::to_string(i) + ".fpart", i);
+    const auto partition = storage::open_partition(folder + "/" + std::to_string(i) + ".fpart", i);
     ASSERT_TRUE(partition.ok()) << partition.error();
-    EXPECT_EQ(partition.value().ids, index.partitions[i].ids);
+    EXPECT_TRUE(std::ranges::equal(partition.value().view.ids, index.partitions[i].ids));
   }
 
   const auto centroids = storage::read_fvecs(folder + "/centroids.fvecs");
@@ -95,9 +96,9 @@ TEST(WriteIndex, LeavesAnOldIndexAlone) {
   EXPECT_EQ(storage::write_index(folder, other).value_or(no_error).message,
             folder + " already holds an index");
 
-  const auto partition = storage::read_partition(folder + "/0.fpart", 0);
+  const auto partition = storage::open_partition(folder + "/0.fpart", 0);
   ASSERT_TRUE(partition.ok()) << partition.error();
-  EXPECT_EQ(partition.value().ids[0], common::VectorId{5});
+  EXPECT_EQ(partition.value().view.ids[0], common::VectorId{5});
 }
 
 TEST(WriteIndex, LeavesNoPlacementWhenAFileFails) {

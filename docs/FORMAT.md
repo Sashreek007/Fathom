@@ -38,6 +38,8 @@ The header:
 
 Fathom checks a file before it uses any of it, and refuses it if something is wrong. The file has to start with `FPRT`, have a version it knows, end with `FEND`, match its checksum, and be the partition it asked for.
 
+A search uses the ids and vectors right where they are in the file. Fathom asks Linux to make the file look like memory, which is called mapping it, so nothing gets copied. That's why both lists start at a multiple of 64. It's also why a saved file must never change: if one gets shorter while Fathom is using it, the program crashes.
+
 ## placement.json
 
 This is a small index with 5 partitions on 2 shards. A shard is one server.

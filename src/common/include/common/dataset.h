@@ -32,6 +32,9 @@ class Dataset {
     return std::span<const float>(&numbers_[i * dimension_], dimension_);
   }
 
+  // The numbers of every vector, one after another.
+  std::span<const float> numbers() const { return numbers_; }
+
  private:
   std::vector<float> numbers_;
   size_t dimension_;

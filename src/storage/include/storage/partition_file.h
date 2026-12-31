@@ -7,6 +7,7 @@
 
 #include "common/partition.h"
 #include "common/result.h"
+#include "storage/mapped_file.h"
 
 namespace fathom::storage {
 
@@ -21,8 +22,15 @@ namespace fathom::storage {
 [[nodiscard]] std::optional<common::Error> write_partition(const std::string& path, uint32_t number,
                                                            const common::Partition& partition);
 
-// Reads partition `number` back. Returns an error if the file is missing, damaged,
-// or holds another partition.
-common::Result<common::Partition> read_partition(const std::string& path, uint32_t number);
+// A partition file that's ready to use. The view points into the file, so they stay
+// together. Nothing gets copied.
+struct MappedPartition {
+  MappedFile file;
+  common::PartitionView view;
+};
+
+// Opens the file of partition `number`. Returns an error if it's missing, damaged, or
+// holds another partition.
+common::Result<MappedPartition> open_partition(const std::string& path, uint32_t number);
 
 }  // namespace fathom::storage

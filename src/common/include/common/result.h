@@ -25,9 +25,15 @@ class [[nodiscard]] Result {
   bool ok() const { return value_.has_value(); }
 
   // Only ask for the value when ok() is true.
-  const T& value() const {
+  const T& value() const& {
     assert(value_.has_value());
     return *value_;
+  }
+
+  // Moves the value out, for things that can't be copied: std::move(result).value().
+  T value() && {
+    assert(value_.has_value());
+    return *std::move(value_);
   }
 
   // Empty when ok() is true.

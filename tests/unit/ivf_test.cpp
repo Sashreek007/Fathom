@@ -89,26 +89,26 @@ static void expect_ids(const std::vector<core::Neighbor>& found,
 TEST(IvfSearch, FindsMoreWhenItOpensMorePartitions) {
   const common::Dataset centroids({2, 2, 8, 6}, 2);
   const auto partitions = core::make_partitions(kVectors, centroids, kNoCopies);
+  const auto views = common::views_of(partitions);
   const std::vector<float> query = {5, 3};  // the closest are (4, 2), then (7, 5)
 
   // (7, 5) is in the second partition. Opening only the first one misses it, and
   // finds (1, 3) instead.
-  expect_ids(
-      core::ivf_search(core::Metric::kL2, centroids, partitions, query, {.k = 2, .nprobe = 1}),
-      {{4}, {3}});
-  expect_ids(
-      core::ivf_search(core::Metric::kL2, centroids, partitions, query, {.k = 2, .nprobe = 2}),
-      {{4}, {1}});
+  expect_ids(core::ivf_search(core::Metric::kL2, centroids, views, query, {.k = 2, .nprobe = 1}),
+             {{4}, {3}});
+  expect_ids(core::ivf_search(core::Metric::kL2, centroids, views, query, {.k = 2, .nprobe = 2}),
+             {{4}, {1}});
 }
 
 TEST(IvfSearch, UsesTheChosenMetricToPickPartitions) {
   const common::Dataset centroids({2, 2, 8, 6}, 2);
   const auto partitions = core::make_partitions(kVectors, centroids, kNoCopies);
+  const auto views = common::views_of(partitions);
   const std::vector<float> query = {1, 2};  // closest to (2, 2), but (8, 6) has the higher product
 
-  expect_ids(core::ivf_search(core::Metric::kInnerProduct, centroids, partitions, query,
-                              {.k = 1, .nprobe = 1}),
-             {{5}});
+  expect_ids(
+      core::ivf_search(core::Metric::kInnerProduct, centroids, views, query, {.k = 1, .nprobe = 1}),
+      {{5}});
 }
 
 TEST(IvfSearch, MatchesBruteForceWhenItOpensEveryPartition) {
@@ -122,13 +122,13 @@ TEST(IvfSearch, MatchesBruteForceWhenItOpensEveryPartition) {
   // With copies, so a search sees many of the vectors twice.
   const auto partitions =
       core::make_partitions(vectors, centroids, {.border_copies = 2, .epsilon = 0.1F});
+  const auto views = common::views_of(partitions);
 
   for (const core::Metric metric : {core::Metric::kL2, core::Metric::kInnerProduct}) {
     for (size_t i = 0; i < 50; ++i) {
       const auto query = vectors.get(i);
       const auto right = core::brute_force_search(metric, vectors, query, 10);
-      const auto found =
-          core::ivf_search(metric, centroids, partitions, query, {.k = 10, .nprobe = 20});
+      const auto found = core::ivf_search(metric, centroids, views, query, {.k = 10, .nprobe = 20});
       ASSERT_EQ(found.size(), right.size());
       for (size_t j = 0; j < right.size(); ++j) {
         EXPECT_EQ(found[j].id, right[j].id);
