@@ -34,3 +34,21 @@ How long it takes to find the 10 closest of SIFT1M's 1,000,000 vectors.
 "Metric chosen once" is the code as it is now. The versions took turns on the same queries and gave identical answers. L2 got about 9% faster. Inner product didn't really change, because times vary by more than 0.1 ms from run to run. We don't know why only one of them gained.
 
 Measured on the same laptop, plugged in, with GCC 13.3 in Release mode. Each time is the middle one of 60 queries. Six rounds agreed to within 0.6 ms. This came from a one-off program that isn't in the repo.
+
+## Making 1,024 groups with k-means
+
+How long it takes to split a random sample of 100,000 SIFT1M vectors into 1,024 groups, in 20 rounds with seed 42.
+
+| Date | Time | Average squared distance to the closest centroid, at the start | After 20 rounds |
+|---|---|---|---|
+| 31 Dec 2026 | 38 s | 75,974 | 49,816 |
+
+Three runs took 37.8 to 38.0 s. The first round does most of the work: it brings the distance down to 53,354. Rounds 11 to 20 only improve it by about 0.5%.
+
+Putting all 1,000,000 vectors in their closest group gives these sizes:
+
+| Smallest | Middle one | Average | Largest | Empty |
+|---|---|---|---|---|
+| 2 | 907 | 977 | 4,467 | 0 |
+
+Measured on the same laptop, plugged in, with GCC 13.3 in Release mode. K-means uses one processor core. This came from a one-off program that isn't in the repo.

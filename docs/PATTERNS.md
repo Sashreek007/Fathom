@@ -9,5 +9,6 @@ Each pattern is marked in the code with its ID, so searching for `P6` finds ever
 | P4 | Result type | [result.h](../src/common/include/common/result.h) | A missing or damaged file is an error the caller has to deal with, not a crash or a wrong answer. |
 | P5 | Compile-time strategy | [distance.h](../src/core/include/core/distance.h), [brute_force.cpp](../src/core/brute_force.cpp) | The compiler writes one copy of the search for each metric, so the loop never checks which one it's using. |
 | P6 | Layered modules | [src/CMakeLists.txt](../src/CMakeLists.txt) | Each layer can be tested alone, and search code never gets mixed up with sockets. |
-| P7 | Functional core | [distance.h](../src/core/include/core/distance.h), [recall.h](../src/core/include/core/recall.h) | The maths only takes numbers in and gives a number back, so testing it needs no files or servers. |
+| P7 | Functional core | [distance.h](../src/core/include/core/distance.h), [recall.h](../src/core/include/core/recall.h), [kmeans.h](../src/core/include/core/kmeans.h) | The maths only takes numbers in and gives a number back, so testing it needs no files or servers. |
+| P8 | Dependency injection | [kmeans.h](../src/core/include/core/kmeans.h) | K-means gets its random generator from the caller, so a test can choose the seed and get the same groups every time. |
 | P9 | Configuration object | [build_config.h](../src/common/include/common/build_config.h) | Every build setting is in one place, and none hides in a global variable. |
