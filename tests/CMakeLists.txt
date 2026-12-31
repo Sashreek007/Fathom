@@ -3,6 +3,7 @@ find_package(GTest REQUIRED)
 
 add_executable(fathom_tests
     integration/sift1m_test.cpp
+    unit/brute_force_test.cpp
     unit/build_config_test.cpp
     unit/dataset_test.cpp
     unit/distance_test.cpp
