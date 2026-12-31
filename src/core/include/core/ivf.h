@@ -5,6 +5,7 @@
 #include <span>
 #include <vector>
 
+#include "common/build_config.h"
 #include "common/dataset.h"
 #include "common/ids.h"
 #include "core/distance.h"
@@ -12,7 +13,7 @@
 
 namespace fathom::core {
 
-// The vectors that are closest to one centroid. They're copied here so they sit
+// The vectors that belong to one centroid. They're copied here so they sit
 // side by side in memory, because a search goes through all of them in order.
 struct Partition {
   std::vector<common::VectorId> ids;  // ids[i] says which vector vectors.get(i) is
@@ -21,9 +22,15 @@ struct Partition {
 
 // Pattern P7 (Functional core).
 // Puts every vector in the partition of its closest centroid. Partition i belongs
-// to centroid i, and is empty if no vector is closest to that one.
+// to centroid i, and is empty if no vector is close to that one.
+//
+// A vector near a border also gets a copy in the next closest partition, so a
+// search that opens only that one still finds it. A border is near if the other
+// centroid is at most `epsilon` further away: 0.1 means 10%. `border_copies` is
+// the most partitions one vector can be in, so 1 means no copies.
 std::vector<Partition> make_partitions(const common::Dataset& vectors,
-                                       const common::Dataset& centroids);
+                                       const common::Dataset& centroids,
+                                       const common::BuildConfig& config);
 
 // How to search. Both are plain numbers, so naming them in a struct stops a call
 // from mixing them up.

@@ -128,7 +128,7 @@ TEST(Sift1M, IvfSearchFindsMoreWhenItOpensMorePartitions) {
   std::mt19937_64 random(42);
   const auto sample = core::random_vectors(base.value(), 10'000, random);
   const auto centroids = core::kmeans(sample, 64, random, 3);
-  const auto partitions = core::make_partitions(base.value(), centroids);
+  const auto partitions = core::make_partitions(base.value(), centroids, {});
 
   const auto recall_with = [&](size_t nprobe) {
     return average_recall(base.value(), [&](std::span<const float> query) {

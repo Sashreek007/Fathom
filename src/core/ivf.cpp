@@ -8,20 +8,27 @@
 #include <vector>
 
 #include "core/brute_force.h"
-#include "core/kmeans.h"
 
 namespace fathom::core {
 
 std::vector<Partition> make_partitions(const common::Dataset& vectors,
-                                       const common::Dataset& centroids) {
+                                       const common::Dataset& centroids,
+                                       const common::BuildConfig& config) {
+  // Distances are squared, so how much further a centroid may be is squared too.
+  const float times_further = (1 + config.epsilon) * (1 + config.epsilon);
+
   assert(vectors.dimension() == centroids.dimension());
   std::vector<std::vector<common::VectorId>> ids(centroids.size());
   std::vector<std::vector<float>> numbers(centroids.size());
   for (size_t i = 0; i < vectors.size(); ++i) {
     const std::span<const float> vector = vectors.get(i);
-    const size_t closest = closest_centroid(vector, centroids);
-    ids[closest].push_back(common::VectorId{i});
-    numbers[closest].insert(numbers[closest].end(), vector.begin(), vector.end());
+    const auto closest = brute_force_search(Metric::kL2, centroids, vector, config.border_copies);
+    for (const Neighbor& centroid : closest) {
+      if (centroid.distance > closest[0].distance * times_further) break;
+      const size_t partition = centroid.id.value;  // centroid i has partition i
+      ids[partition].push_back(common::VectorId{i});
+      numbers[partition].insert(numbers[partition].end(), vector.begin(), vector.end());
+    }
   }
 
   std::vector<Partition> partitions;
