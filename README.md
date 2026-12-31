@@ -2,7 +2,7 @@
 
 A distributed vector search engine in C++20. It spreads a large collection of vectors across several servers and finds the ones most similar to a query.
 
-Fathom is at an early stage. It can search a million vectors on one machine. It looks at about 3% of them, finds 96% of the right answers, and is about 28 times faster than comparing the query with every one. Spreading the vectors over several servers comes later.
+Fathom is at an early stage. It can search a million vectors on one machine. It looks at about 3% of them, finds 96% of the right answers, and is about 30 times faster than comparing the query with every one. Spreading the vectors over several servers comes later.
 
 ## Getting started
 
@@ -82,6 +82,12 @@ If you have SIFT1M, this shows how often the search is right and how long it tak
 
 ```bash
 scripts/dev.sh build/release/tests/fathom_recall_table
+```
+
+A vector near the border between two groups can be stored in both. To see what that does, add how near counts as near. This tries 0% and 10%, and takes about four minutes:
+
+```bash
+scripts/dev.sh build/release/tests/fathom_recall_table 0 0.1
 ```
 
 The results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).

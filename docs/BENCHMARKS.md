@@ -57,20 +57,51 @@ Putting those 1,000,000 vectors into their partitions takes about 20 s, also on 
 
 ## IVF search
 
-How often IVF search is right on SIFT1M, and how long one query takes. There are 1,024 partitions, and `nprobe` is how many of them a query opens. Measured on 31 Dec 2026.
+How often IVF search is right on SIFT1M, and how long one query takes. There are 1,024 partitions, and `nprobe` is how many of them a query opens. No vector is copied. Measured on 31 Dec 2026.
 
 | nprobe | Vectors it looks at, on average | recall@10 | Time |
 |---|---|---|---|
 | 1 | 1,135 | 0.372 | 0.05 ms |
 | 2 | 2,262 | 0.534 | 0.07 ms |
-| 4 | 4,489 | 0.698 | 0.12 ms |
-| 8 | 8,860 | 0.837 | 0.23 ms |
-| 16 | 17,463 | 0.931 | 0.43 ms |
-| 24 | 25,927 | 0.964 | 0.63 ms |
-| 32 | 34,273 | 0.979 | 0.83 ms |
-| 64 | 66,937 | 0.996 | 1.64 ms |
-| Brute force | 1,000,000 | 1.000 | 18.2 ms |
+| 4 | 4,489 | 0.698 | 0.11 ms |
+| 8 | 8,860 | 0.837 | 0.21 ms |
+| 16 | 17,463 | 0.931 | 0.39 ms |
+| 21 | 22,769 | 0.954 | 0.51 ms |
+| 24 | 25,927 | 0.964 | 0.59 ms |
+| 32 | 34,273 | 0.979 | 0.77 ms |
+| 64 | 66,937 | 0.996 | 1.49 ms |
+| Brute force | 1,000,000 | 1.000 | 18.3 ms |
 
-Our target is a recall of at least 0.95. With `nprobe` 24 we reach it, about 28 times faster than brute force. A query also compares itself with all 1,024 centroids first, which isn't in the second column.
+Our target is a recall of at least 0.95. 21 is the smallest `nprobe` that reaches it. At 24, a search is about 30 times faster than brute force. A query also compares itself with all 1,024 centroids first, which isn't in the second column.
 
-The recall is the average over all 10,000 queries. Each time is the middle one of those queries, one at a time on one core. Brute force only ran the first 100 queries. Three runs of the program gave the same recall, and times within 10% of each other. Same laptop, plugged in, with GCC 13.3 in Release mode. The README says how to print this table yourself. The second column was worked out separately in Python.
+The recall is the average over all 10,000 queries. Each time is the middle one of those queries, one at a time on one core. Brute force only ran the first 100 queries. Same laptop, plugged in, with GCC 13.3 in Release mode. The README says how to print this table yourself. The second column was worked out separately in Python.
+
+## Border copies
+
+A vector near a border is also stored in its second-closest partition. `epsilon` says how near: 0.1 means that centroid is at most 10% further away than the closest one. This compares the smallest `nprobe` that reaches a recall of 0.95:
+
+| epsilon | Vectors stored | nprobe | recall@10 | Vectors it looks at, on average | Time |
+|---|---|---|---|---|---|
+| 0 (no copies) | 1,000,000 | 21 | 0.954 | 22,769 | 0.52 ms |
+| 0.02 | 1,248,794 | 16 | 0.951 | 21,930 | 0.49 ms |
+| 0.05 | 1,511,524 | 13 | 0.952 | 21,730 | 0.49 ms |
+| 0.1 | 1,752,529 | 11 | 0.952 | 21,410 | 0.47 ms |
+
+With an `epsilon` of 0.1, 75% of the vectors get a copy. That's far more than we expected. A query then opens half as many partitions, but they're fuller, so it looks at almost as many vectors. On one machine that's 8% faster for 75% more memory.
+
+Measured like the table above. The times are from searches that took turns, four rounds each, and the rounds agreed to within 3%.
+
+## Groups per query
+
+The 1,024 partitions are sorted into 8 groups, one for each server. This is how many groups a query needs, on average, at the settings from the table above:
+
+| epsilon | nprobe | Similar partitions together | Partitions grouped at random |
+|---|---|---|---|
+| 0 (no copies) | 21 | 2.45 | 7.51 |
+| 0.02 | 16 | 2.30 | 7.05 |
+| 0.05 | 13 | 2.19 | 6.59 |
+| 0.1 | 11 | 2.10 | 6.17 |
+
+The biggest and smallest groups are within 10% of the average number of vectors. Grouping takes under 0.2 seconds.
+
+Our C++ code made the groups. A Python script then counted how many each of the 10,000 queries needs. No servers were involved yet, so this says nothing about time.
