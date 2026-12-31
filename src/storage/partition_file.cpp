@@ -6,10 +6,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstring>
-#include <filesystem>
-#include <fstream>
 #include <span>
-#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -100,28 +97,29 @@ static std::optional<common::Error> find_problem(const std::string& path, uint32
   return std::nullopt;
 }
 
-common::Result<common::Partition> read_partition(const std::string& path, uint32_t number) {
-  std::error_code no_size;
-  const auto size = std::filesystem::file_size(path, no_size);
-  std::ifstream file(path, std::ios::binary);
-  if (no_size || !file) return common::Error{"can't open " + path};
+// Uses these bytes as a list of T, right where they are. Every list in the file starts
+// at a multiple of 64, and so does the mapped file, so a T is always allowed there.
+template <typename T>
+static std::span<const T> as_list(std::span<const std::byte> bytes) {
+  return {reinterpret_cast<const T*>(bytes.data()), bytes.size() / sizeof(T)};
+}
 
-  std::vector<std::byte> bytes(size);
-  if (!file.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(size))) {
-    return common::Error{"can't read all of " + path};
-  }
+common::Result<MappedPartition> open_partition(const std::string& path, uint32_t number) {
+  auto file = MappedFile::open(path);
+  if (!file.ok()) return common::Error{file.error()};
+  const std::span<const std::byte> bytes = file.value().bytes();
   if (const auto problem = find_problem(path, number, bytes)) return *problem;
 
   const auto header = copy_from<Header>(bytes);
-  const size_t start = vectors_start(header.count);
-  std::vector<common::VectorId> ids(header.count);
-  std::vector<float> numbers(header.count * header.dimension);
-  assert(bytes.size() == start + numbers.size() * sizeof(float) + sizeof(Footer));
-  if (header.count > 0) {  // memcpy doesn't allow an empty list
-    std::memcpy(ids.data(), &bytes[sizeof(Header)], ids.size() * sizeof(common::VectorId));
-    std::memcpy(numbers.data(), &bytes[start], numbers.size() * sizeof(float));
-  }
-  return common::Partition{std::move(ids), common::Dataset(std::move(numbers), header.dimension)};
+  const size_t id_bytes = header.count * sizeof(common::VectorId);
+  const size_t number_bytes = header.count * header.dimension * sizeof(float);
+  assert(bytes.size() == vectors_start(header.count) + number_bytes + sizeof(Footer));
+
+  const common::PartitionView view{
+      .ids = as_list<common::VectorId>(bytes.subspan(sizeof(Header), id_bytes)),
+      .numbers = as_list<float>(bytes.subspan(vectors_start(header.count), number_bytes)),
+      .dimension = header.dimension};
+  return MappedPartition{std::move(file).value(), view};
 }
 
 }  // namespace fathom::storage

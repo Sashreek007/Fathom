@@ -3,6 +3,9 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <vector>
+
 namespace common = fathom::common;
 
 TEST(Dataset, KnowsHowManyVectorsItHas) {
@@ -17,4 +20,9 @@ TEST(Dataset, GetsTheSecondVector) {
   ASSERT_EQ(second.size(), 2);
   EXPECT_EQ(second[0], 4);
   EXPECT_EQ(second[1], 6);
+}
+
+TEST(Dataset, GivesAllTheNumbersAtOnce) {
+  const common::Dataset data({1, 2, 4, 6}, 2);
+  EXPECT_TRUE(std::ranges::equal(data.numbers(), std::vector<float>{1, 2, 4, 6}));
 }
