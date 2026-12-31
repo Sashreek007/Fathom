@@ -3,8 +3,8 @@
 # target_link_libraries names the only layers it may use. Including a header
 # from any other layer is a compile error.
 #
-#        shard   coord        servers
-#          |       |
+#     shard  coord  tools     servers and commands
+#          |   |   |
 #     core  storage  net      building blocks
 #             |
 #           common            shared by everything
@@ -34,3 +34,10 @@ target_link_libraries(fathom_shard PUBLIC fathom_core fathom_storage fathom_net)
 add_library(fathom_coord coord/placeholder.cpp)
 target_include_directories(fathom_coord PUBLIC coord/include)
 target_link_libraries(fathom_coord PUBLIC fathom_core fathom_storage fathom_net)
+
+add_library(fathom_tools tools/build_index.cpp tools/build_options.cpp)
+target_include_directories(fathom_tools PUBLIC tools/include)
+target_link_libraries(fathom_tools PUBLIC fathom_core fathom_storage)
+
+add_executable(fathom-build tools/fathom_build.cpp)
+target_link_libraries(fathom-build PRIVATE fathom_tools)
