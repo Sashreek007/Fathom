@@ -8,6 +8,7 @@ FROM ubuntu:24.04
 # llvm                turns addresses in clang's crash reports into file and line
 # clang-format, tidy  code style and common mistakes
 # gdb                 the debugger
+# libbenchmark        Google Benchmark, for timing small pieces of code
 # libgtest            GoogleTest, for writing tests
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
@@ -19,6 +20,7 @@ RUN apt-get update \
         g++ \
         gdb \
         git \
+        libbenchmark-dev \
         libclang-rt-18-dev \
         libgtest-dev \
         llvm \

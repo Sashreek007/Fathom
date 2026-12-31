@@ -3,3 +3,6 @@ learning/
 
 # Build output.
 build/
+
+# Downloaded datasets. Too big for git.
+data/

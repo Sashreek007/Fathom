@@ -10,3 +10,4 @@ HeaderFilterRegex: '(src|tests)/'
 CheckOptions:
   readability-function-size.LineThreshold: 60
   readability-function-cognitive-complexity.Threshold: 15
+  readability-function-cognitive-complexity.IgnoreMacros: true  # ASSERT_TRUE hides a lot of code
