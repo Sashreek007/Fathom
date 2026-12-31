@@ -2,7 +2,7 @@
 
 A distributed vector search engine in C++20. It spreads a large collection of vectors across several servers and finds the ones most similar to a query.
 
-Fathom is at an early stage. It can search a set of vectors on one machine by comparing the query with every one. Faster search comes next.
+Fathom is at an early stage. It can search a million vectors on one machine. It looks at about 3% of them, finds 96% of the right answers, and is about 28 times faster than comparing the query with every one. Spreading the vectors over several servers comes later.
 
 ## Getting started
 
@@ -40,7 +40,7 @@ scripts/dev.sh ctest --test-dir build --output-on-failure
 
 ### With the real dataset
 
-Two tests use [SIFT1M](http://corpus-texmex.irisa.fr/), a public set of a million vectors. They're skipped if you don't have the files. To get them (168 MB, or 577 MB unpacked):
+Four tests use [SIFT1M](http://corpus-texmex.irisa.fr/), a public set of a million vectors. They're skipped if you don't have the files. To get them (168 MB, or 577 MB unpacked):
 
 ```bash
 mkdir -p data
@@ -54,7 +54,7 @@ curl -o data/sift.tar.gz ftp://ftp.irisa.fr/local/texmex/corpus/sift.tar.gz
 tar -xzf data/sift.tar.gz -C data
 ```
 
-One of the two searches all million vectors for 100 queries and checks the answers. That's too slow in the normal build, so it only runs in the release build. The next section sets that up. Then run:
+Three of them are too slow in the normal build, so they only run in the release build. The next section sets that up. Then run:
 
 ```bash
 scripts/dev.sh ctest --test-dir build/release --output-on-failure -R Sift1M
@@ -76,6 +76,12 @@ scripts/dev.sh cmake --build build/release
 
 ```bash
 scripts/dev.sh build/release/tests/fathom_benchmarks
+```
+
+If you have SIFT1M, this shows how often the search is right and how long it takes, for different settings. It takes about two minutes:
+
+```bash
+scripts/dev.sh build/release/tests/fathom_recall_table
 ```
 
 The results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).

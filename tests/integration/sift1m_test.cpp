@@ -3,12 +3,16 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <functional>
 #include <random>
+#include <span>
 #include <string>
+#include <vector>
 
 #include "common/ids.h"
 #include "core/brute_force.h"
 #include "core/distance.h"
+#include "core/ivf.h"
 #include "core/kmeans.h"
 #include "core/recall.h"
 #include "storage/fvecs.h"
@@ -37,6 +41,25 @@ TEST(Sift1M, LoadsAllThreeFiles) {
   EXPECT_EQ(answers.value()[0].size(), 100);
 }
 
+using Search = std::function<std::vector<core::Neighbor>(std::span<const float> query)>;
+
+// The average recall@10 of a search over the first 100 queries.
+static double average_recall(const common::Dataset& base, const Search& search) {
+  const std::string folder = SIFT1M_FOLDER;
+  const auto queries = storage::read_fvecs(folder + "/sift_query.fvecs");
+  const auto answers = storage::read_ivecs(folder + "/sift_groundtruth.ivecs");
+
+  const size_t query_count = 100;
+  const size_t k = 10;
+  double total = 0;
+  for (size_t i = 0; i < query_count; ++i) {
+    const auto query = queries.value().get(i);
+    const auto tenth = base.get(answers.value()[i][k - 1].value);
+    total += core::recall(k, search(query), core::distance<core::Metric::kL2>(query, tenth));
+  }
+  return total / query_count;
+}
+
 // Checks our search against the right answers that come with SIFT1M.
 TEST(Sift1M, BruteForceFindsEveryRightAnswer) {
   const std::string folder = SIFT1M_FOLDER;
@@ -46,23 +69,12 @@ TEST(Sift1M, BruteForceFindsEveryRightAnswer) {
 #endif
 
   const auto base = storage::read_fvecs(folder + "/sift_base.fvecs");
-  const auto queries = storage::read_fvecs(folder + "/sift_query.fvecs");
-  const auto answers = storage::read_ivecs(folder + "/sift_groundtruth.ivecs");
-  ASSERT_TRUE(base.ok() && queries.ok() && answers.ok());
+  ASSERT_TRUE(base.ok()) << base.error();
 
-  const size_t query_count = 100;
-  const size_t k = 10;
-  double total = 0;
-  for (size_t i = 0; i < query_count; ++i) {
-    const auto query = queries.value().get(i);
-    const auto found = core::brute_force_search(core::Metric::kL2, base.value(), query, k);
-
-    const common::VectorId tenth = answers.value()[i][k - 1];
-    const float tenth_distance =
-        core::distance<core::Metric::kL2>(query, base.value().get(tenth.value));
-    total += core::recall(k, found, tenth_distance);
-  }
-  EXPECT_EQ(total / query_count, 1);
+  const double recall = average_recall(base.value(), [&](std::span<const float> query) {
+    return core::brute_force_search(core::Metric::kL2, base.value(), query, 10);
+  });
+  EXPECT_EQ(recall, 1);
 }
 
 // The average squared distance from a vector to its closest centroid.
@@ -100,4 +112,32 @@ TEST(Sift1M, KMeansGetsCloserAndCanBeRepeated) {
   for (size_t i = 0; i < centroids.size(); ++i) {
     EXPECT_TRUE(std::ranges::equal(centroids.get(i), again.get(i))) << "centroid " << i;
   }
+}
+
+// Makes only 64 partitions, because 1,024 take a minute. The recall table in
+// docs/BENCHMARKS.md has the full-size numbers.
+TEST(Sift1M, IvfSearchFindsMoreWhenItOpensMorePartitions) {
+  const std::string folder = SIFT1M_FOLDER;
+  if (!std::filesystem::exists(folder)) GTEST_SKIP() << "No SIFT1M here. See the README.";
+#ifndef NDEBUG
+  GTEST_SKIP() << "Too slow in this build. Use the release build. See the README.";
+#endif
+
+  const auto base = storage::read_fvecs(folder + "/sift_base.fvecs");
+  ASSERT_TRUE(base.ok()) << base.error();
+  std::mt19937_64 random(42);
+  const auto sample = core::random_vectors(base.value(), 10'000, random);
+  const auto centroids = core::kmeans(sample, 64, random, 3);
+  const auto partitions = core::make_partitions(base.value(), centroids);
+
+  const auto recall_with = [&](size_t nprobe) {
+    return average_recall(base.value(), [&](std::span<const float> query) {
+      return core::ivf_search(core::Metric::kL2, centroids, partitions, query,
+                              {.k = 10, .nprobe = nprobe});
+    });
+  };
+  const double with_eight = recall_with(8);
+  EXPECT_LT(recall_with(1), with_eight);
+  EXPECT_GE(with_eight, 0.95);
+  EXPECT_EQ(recall_with(64), 1);  // opens every partition, so it can't miss
 }
