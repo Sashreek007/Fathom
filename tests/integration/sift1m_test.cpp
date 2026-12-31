@@ -55,7 +55,8 @@ TEST(Sift1M, BruteForceFindsEveryRightAnswer) {
     const auto found = core::brute_force_search(core::Metric::kL2, base.value(), query, k);
 
     const common::VectorId tenth = answers.value()[i][k - 1];
-    const float tenth_distance = core::l2_squared(query, base.value().get(tenth.value));
+    const float tenth_distance =
+        core::distance<core::Metric::kL2>(query, base.value().get(tenth.value));
     total += core::recall(k, found, tenth_distance);
   }
   EXPECT_EQ(total / query_count, 1);

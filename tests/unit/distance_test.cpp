@@ -6,37 +6,31 @@
 #include <vector>
 
 namespace core = fathom::core;
+using core::Metric;
 
-TEST(L2Squared, AddsUpTheSquaredDifferences) {
+TEST(L2Distance, AddsUpTheSquaredDifferences) {
   const std::vector<float> a = {1, 2};
   const std::vector<float> b = {4, 6};
-  EXPECT_EQ(core::l2_squared(a, b), 25);  // 3 * 3 + 4 * 4
+  EXPECT_EQ(core::distance<Metric::kL2>(a, b), 25);  // 3 * 3 + 4 * 4
 }
 
-TEST(L2Squared, IsZeroForTheSameVector) {
+TEST(L2Distance, IsZeroForTheSameVector) {
   const std::vector<float> a = {1, 2};
-  EXPECT_EQ(core::l2_squared(a, a), 0);
+  EXPECT_EQ(core::distance<Metric::kL2>(a, a), 0);
 }
 
-TEST(InnerProduct, AddsUpTheProducts) {
-  const std::vector<float> a = {1, 2};
-  const std::vector<float> b = {4, 6};
-  EXPECT_EQ(core::inner_product(a, b), 16);  // 1 * 4 + 2 * 6
-}
-
-TEST(Distance, UsesTheChosenMetric) {
+TEST(InnerProductDistance, AddsUpTheProductsWithAMinusSign) {
   const std::vector<float> a = {1, 2};
   const std::vector<float> b = {4, 6};
-  EXPECT_EQ(core::distance(core::Metric::kL2, a, b), 25);
-  EXPECT_EQ(core::distance(core::Metric::kInnerProduct, a, b), -16);
+  EXPECT_EQ(core::distance<Metric::kInnerProduct>(a, b), -16);  // -(1 * 4 + 2 * 6)
 }
 
-TEST(Distance, IsSmallerForABiggerInnerProduct) {
+TEST(InnerProductDistance, IsSmallerForABetterMatch) {
   const std::vector<float> query = {1, 2};
   const std::vector<float> good = {4, 6};  // inner product 16
   const std::vector<float> bad = {1, 0};   // inner product 1
-  EXPECT_LT(core::distance(core::Metric::kInnerProduct, query, good),
-            core::distance(core::Metric::kInnerProduct, query, bad));
+  EXPECT_LT(core::distance<Metric::kInnerProduct>(query, good),
+            core::distance<Metric::kInnerProduct>(query, bad));
 }
 
 // The compiler works through long vectors 4 numbers at a time. 130 isn't a
@@ -44,6 +38,6 @@ TEST(Distance, IsSmallerForABiggerInnerProduct) {
 TEST(Distance, CountsEveryNumberInALongVector) {
   const std::vector<float> a(130, 1);
   const std::vector<float> b(130, 3);
-  EXPECT_EQ(core::l2_squared(a, b), 520);     // 130 * (2 * 2)
-  EXPECT_EQ(core::inner_product(a, b), 390);  // 130 * (1 * 3)
+  EXPECT_EQ(core::distance<Metric::kL2>(a, b), 520);             // 130 * (2 * 2)
+  EXPECT_EQ(core::distance<Metric::kInnerProduct>(a, b), -390);  // -130 * (1 * 3)
 }
