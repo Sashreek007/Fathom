@@ -92,6 +92,22 @@ scripts/dev.sh build/release/tests/fathom_recall_table 0 0.1
 
 The results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
+## Build an index
+
+`fathom-build` splits a file of vectors into partitions and saves them in a folder, ready to be searched. This one needs SIFT1M and the release build from above. It takes about a minute, and 911 MB of disk space:
+
+```bash
+scripts/dev.sh build/release/src/fathom-build --base data/sift/sift_base.fvecs --out data/sift-index
+```
+
+It prints how many vectors got a copy, and how many are in each group. To see the other options:
+
+```bash
+scripts/dev.sh build/release/src/fathom-build --help
+```
+
+An index never changes once it's saved. To build another one, use a new folder.
+
 ## Checks
 
 GitHub runs these on every push. The steps are in [.github/workflows/ci.yml](.github/workflows/ci.yml).

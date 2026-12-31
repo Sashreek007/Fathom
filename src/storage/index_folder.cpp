@@ -56,15 +56,17 @@ static std::string placement_json(const Index& index) {
          "  ],\n  \"groups\": {\n" + groups + "  }\n}\n";
 }
 
+bool holds_index(const std::string& folder) {
+  std::error_code problem;  // without this, exists() throws if it can't look
+  return std::filesystem::exists(folder + "/placement.json", problem);
+}
+
 std::optional<common::Error> write_index(const std::string& folder, const Index& index) {
   assert(index.centroids.size() == index.partitions.size());
   assert(index.groups.size() == index.partitions.size());
 
-  const std::string placement_path = folder + "/placement.json";
+  if (holds_index(folder)) return common::Error{folder + " already holds an index"};
   std::error_code problem;
-  if (std::filesystem::exists(placement_path, problem)) {
-    return common::Error{folder + " already holds an index"};
-  }
   std::filesystem::create_directories(folder, problem);
   if (problem) return common::Error{"can't create " + folder};
 
@@ -77,7 +79,7 @@ std::optional<common::Error> write_index(const std::string& folder, const Index&
   // This goes last. If anything above fails, there's no placement.json, so nobody can
   // mistake half an index for a whole one.
   const std::string placement = placement_json(index);
-  return write_file(placement_path, std::as_bytes(std::span(placement)));
+  return write_file(folder + "/placement.json", std::as_bytes(std::span(placement)));
 }
 
 }  // namespace fathom::storage

@@ -2,6 +2,7 @@
 find_package(GTest REQUIRED)
 
 add_executable(fathom_tests
+    integration/fathom_build_test.cpp
     integration/search_files_test.cpp
     integration/sift1m_test.cpp
     unit/brute_force_test.cpp
@@ -23,7 +24,9 @@ add_executable(fathom_tests
     unit/unique_fd_test.cpp)
 target_link_libraries(fathom_tests PRIVATE fathom_common fathom_core fathom_storage fathom_tools
                       GTest::gtest_main)
-target_compile_definitions(fathom_tests PRIVATE SIFT1M_FOLDER="${CMAKE_SOURCE_DIR}/data/sift")
+target_compile_definitions(fathom_tests PRIVATE SIFT1M_FOLDER="${CMAKE_SOURCE_DIR}/data/sift"
+                           FATHOM_BUILD="$<TARGET_FILE:fathom-build>")
+add_dependencies(fathom_tests fathom-build)  # one test runs it
 
 # Finds every TEST in the program and gives each one its own line in ctest.
 include(GoogleTest)

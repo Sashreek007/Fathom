@@ -1,6 +1,6 @@
 # How an index is saved
 
-An index is one folder. For SIFT1M it's 911 MB.
+An index is one folder, and `fathom-build` makes it. For SIFT1M it's 911 MB.
 
 | File | What's in it |
 |---|---|

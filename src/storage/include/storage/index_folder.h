@@ -21,6 +21,9 @@ struct Index {
   std::vector<std::array<size_t, 2>> shards;  // the two shards that hold each group
 };
 
+// Says whether there's a finished index in this folder.
+bool holds_index(const std::string& folder);
+
 // Makes the folder and puts the index in it. Returns what went wrong, or nothing if
 // it worked. A folder that already holds an index is left alone, because a server
 // might be using it.

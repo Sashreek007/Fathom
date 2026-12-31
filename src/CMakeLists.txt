@@ -38,3 +38,6 @@ target_link_libraries(fathom_coord PUBLIC fathom_core fathom_storage fathom_net)
 add_library(fathom_tools tools/build_index.cpp tools/build_options.cpp)
 target_include_directories(fathom_tools PUBLIC tools/include)
 target_link_libraries(fathom_tools PUBLIC fathom_core fathom_storage)
+
+add_executable(fathom-build tools/fathom_build.cpp)
+target_link_libraries(fathom-build PRIVATE fathom_tools)
