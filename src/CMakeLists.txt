@@ -35,6 +35,6 @@ add_library(fathom_coord coord/placeholder.cpp)
 target_include_directories(fathom_coord PUBLIC coord/include)
 target_link_libraries(fathom_coord PUBLIC fathom_core fathom_storage fathom_net)
 
-add_library(fathom_tools tools/build_options.cpp)
+add_library(fathom_tools tools/build_index.cpp tools/build_options.cpp)
 target_include_directories(fathom_tools PUBLIC tools/include)
 target_link_libraries(fathom_tools PUBLIC fathom_core fathom_storage)

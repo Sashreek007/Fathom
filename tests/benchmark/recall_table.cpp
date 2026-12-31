@@ -92,8 +92,8 @@ int main(int argc, char** argv) {
   std::puts("Finding the centroids. This takes about 40 seconds.");
   const common::BuildConfig config;
   std::mt19937_64 random(config.seed);
-  const auto sample = core::random_vectors(sift.base, 100'000, random);
-  const auto centroids = core::kmeans(sample, config.partitions, random, 20);
+  const auto sample = core::random_vectors(sift.base, config.sample, random);
+  const auto centroids = core::kmeans(sample, config.partitions, random, config.rounds);
 
   if (argc == 1) print_table(sift, centroids, 0);
   for (int i = 1; i < argc; ++i) print_table(sift, centroids, std::strtof(argv[i], nullptr));
