@@ -4,8 +4,9 @@ Each pattern is marked in the code with its ID, so searching for `P6` finds ever
 
 | ID | Pattern | Where | Why |
 |---|---|---|---|
+| P1 | RAII and move-only ownership | [unique_fd.h](../src/common/include/common/unique_fd.h), [mapped_file.h](../src/storage/include/storage/mapped_file.h) | An open file or a mapped one belongs to exactly one object, which gives it back by itself. That happens even when a function returns early with an error. |
 | P2 | Strong types | [ids.h](../src/common/include/common/ids.h) | A vector's id can't be mixed up with a count or a position. |
-| P3 | Non-owning view | [dataset.h](../src/common/include/common/dataset.h), [distance.h](../src/core/include/core/distance.h) | Reading or comparing vectors doesn't copy their numbers. |
+| P3 | Non-owning view | [dataset.h](../src/common/include/common/dataset.h), [partition.h](../src/common/include/common/partition.h), [mapped_file.h](../src/storage/include/storage/mapped_file.h), [distance.h](../src/core/include/core/distance.h) | Reading or comparing vectors doesn't copy their numbers. A search works the same on memory and on files. |
 | P4 | Result type | [result.h](../src/common/include/common/result.h) | A missing or damaged file is an error the caller has to deal with, not a crash or a wrong answer. |
 | P5 | Compile-time strategy | [distance.h](../src/core/include/core/distance.h), [brute_force.cpp](../src/core/brute_force.cpp), [ivf.cpp](../src/core/ivf.cpp) | The compiler writes one copy of each search for each metric, so the loop never checks which one it's using. |
 | P6 | Layered modules | [src/CMakeLists.txt](../src/CMakeLists.txt) | Each layer can be tested alone, and search code never gets mixed up with sockets. |

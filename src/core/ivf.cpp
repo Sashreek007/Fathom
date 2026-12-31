@@ -43,22 +43,22 @@ std::vector<common::Partition> make_partitions(const common::Dataset& vectors,
 // Pattern P5 (Compile-time strategy). One copy for each metric, like brute force.
 template <Metric metric>
 static std::vector<Neighbor> search(const common::Dataset& centroids,
-                                    const std::vector<common::Partition>& partitions,
+                                    const std::vector<common::PartitionView>& partitions,
                                     std::span<const float> query, IvfSettings settings) {
   TopK closest(settings.k);
   const auto to_open = brute_force_search(metric, centroids, query, settings.nprobe);
   for (const Neighbor& centroid : to_open) {
-    const common::Partition& partition =
-        partitions[centroid.id.value];  // centroid i has partition i
+    // Centroid i has partition i.
+    const common::PartitionView& partition = partitions[centroid.id.value];
     for (size_t i = 0; i < partition.ids.size(); ++i) {
-      closest.add(partition.ids[i], distance<metric>(query, partition.vectors.get(i)));
+      closest.add(partition.ids[i], distance<metric>(query, partition.get(i)));
     }
   }
   return closest.sorted();
 }
 
 std::vector<Neighbor> ivf_search(Metric metric, const common::Dataset& centroids,
-                                 const std::vector<common::Partition>& partitions,
+                                 const std::vector<common::PartitionView>& partitions,
                                  std::span<const float> query, IvfSettings settings) {
   assert(centroids.size() == partitions.size());
   if (metric == Metric::kInnerProduct) {

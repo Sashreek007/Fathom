@@ -105,3 +105,28 @@ The 1,024 partitions are sorted into 8 groups, one for each server. This is how 
 The biggest and smallest groups are within 10% of the average number of vectors. Grouping takes under 0.2 seconds.
 
 Our C++ code made the groups. A Python script then counted how many each of the 10,000 queries needs. No servers were involved yet, so this says nothing about time.
+
+## Searching the files
+
+The same search, once with the partitions in memory and once using the partition files where they are. `epsilon` is 0.1. All 10,000 queries got exactly the same ids and distances both ways.
+
+| nprobe | recall@10 in memory | recall@10 in files |
+|---|---|---|
+| 1 | 0.488 | 0.488 |
+| 11 | 0.952 | 0.952 |
+| 32 | 0.995 | 0.995 |
+
+At an `nprobe` of 11, a query took 0.45 to 0.52 ms in memory and 0.46 to 0.50 ms in files, so there's no difference we can measure. The two took turns for five rounds of 3,000 queries.
+
+What changes is the cost of getting the 1,024 files (911 MB) ready:
+
+| | Copying them into memory | Using them where they are |
+|---|---|---|
+| Time, with every checksum checked | 3.9 to 6.8 s | 2.7 to 4.7 s |
+| Extra memory of our own | About 800 MB | None |
+
+The times come from four rounds, and copying always went first, so trust the memory more than the time.
+
+Checking the checksums reads every file once, so Linux already had them all in its cache when the searches started. If a computer doesn't have enough memory for that, some searches have to wait for the disk. We haven't measured that.
+
+Same laptop, plugged in, with GCC 13.3 in Release mode, on 31 Dec 2026. These came from one-off programs that aren't in the repo.

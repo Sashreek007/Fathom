@@ -34,9 +34,10 @@ struct IvfSettings {
 
 // The k vectors closest to the query, closest first, looking only in the `nprobe`
 // partitions whose centroids are closest to it. It can miss a vector that's in
-// another partition. A higher nprobe misses fewer, but takes longer.
+// another partition. A higher nprobe misses fewer, but takes longer. The partitions
+// can be in memory or in files.
 std::vector<Neighbor> ivf_search(Metric metric, const common::Dataset& centroids,
-                                 const std::vector<common::Partition>& partitions,
+                                 const std::vector<common::PartitionView>& partitions,
                                  std::span<const float> query, IvfSettings settings);
 
 }  // namespace fathom::core
