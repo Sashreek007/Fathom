@@ -78,18 +78,6 @@ scripts/dev.sh cmake --build build/release
 scripts/dev.sh build/release/tests/fathom_benchmarks
 ```
 
-If you have SIFT1M, this shows how often the search is right and how long it takes, for different settings. It takes about two minutes:
-
-```bash
-scripts/dev.sh build/release/tests/fathom_recall_table
-```
-
-A vector near the border between two groups can be stored in both. To see what that does, add how near counts as near. This tries 0% and 10%, and takes about four minutes:
-
-```bash
-scripts/dev.sh build/release/tests/fathom_recall_table 0 0.1
-```
-
 The results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Build an index
@@ -107,6 +95,14 @@ scripts/dev.sh build/release/src/fathom-build --help
 ```
 
 An index never changes once it's saved. To build another one, use a new folder.
+
+This searches the saved files, and shows how often the search is right and how long it takes when it opens more partitions. It takes about a minute and a half:
+
+```bash
+scripts/dev.sh build/release/tests/fathom_recall_table data/sift-index
+```
+
+You can give it more than one folder. To see what the copies near the borders do, build a second index with `--epsilon 0` and compare the two.
 
 ## Checks
 

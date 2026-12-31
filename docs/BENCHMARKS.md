@@ -130,3 +130,25 @@ The times come from four rounds, and copying always went first, so trust the mem
 Checking the checksums reads every file once, so Linux already had them all in its cache when the searches started. If a computer doesn't have enough memory for that, some searches have to wait for the disk. We haven't measured that.
 
 Same laptop, plugged in, with GCC 13.3 in Release mode, on 31 Dec 2026. These came from one-off programs that aren't in the repo.
+
+## The Sprint 1 demo
+
+Two indexes of SIFT1M, saved by `fathom-build` and searched in their files. One has no border copies, and the other uses an `epsilon` of 0.1. Measured on 31 Dec 2026.
+
+| nprobe | recall@10, no copies | Time | recall@10, with copies | Time |
+|---|---|---|---|---|
+| 1 | 0.372 | 0.04 ms | 0.488 | 0.06 ms |
+| 2 | 0.534 | 0.07 ms | 0.665 | 0.10 ms |
+| 4 | 0.698 | 0.11 ms | 0.818 | 0.18 ms |
+| 8 | 0.837 | 0.20 ms | 0.922 | 0.34 ms |
+| 11 | 0.886 | 0.27 ms | 0.952 | 0.47 ms |
+| 13 | 0.907 | 0.31 ms | 0.964 | 0.58 ms |
+| 16 | 0.931 | 0.38 ms | 0.976 | 0.66 ms |
+| 21 | 0.954 | 0.52 ms | 0.986 | 0.87 ms |
+| 24 | 0.964 | 0.56 ms | 0.989 | 1.01 ms |
+| 32 | 0.979 | 0.76 ms | 0.995 | 1.36 ms |
+| 64 | 0.996 | 1.49 ms | 0.999 | 2.59 ms |
+
+Brute force took 18.77 ms. With copies, each partition is fuller, so a search with the same `nprobe` takes longer but finds more.
+
+The recall is the average over all 10,000 queries, and each time is the middle one. This is one run, on the same laptop, plugged in, with GCC 13.3 in Release mode. The README says how to do it yourself.
