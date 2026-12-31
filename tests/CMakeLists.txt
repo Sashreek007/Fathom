@@ -23,3 +23,9 @@ gtest_discover_tests(fathom_tests)
 find_package(benchmark REQUIRED)
 add_executable(fathom_benchmarks benchmark/distance_benchmark.cpp)
 target_link_libraries(fathom_benchmarks PRIVATE fathom_core benchmark::benchmark)
+
+# Prints recall and speed on SIFT1M for different nprobe values. It takes about
+# two minutes, so it's a separate program.
+add_executable(fathom_recall_table benchmark/recall_table.cpp)
+target_link_libraries(fathom_recall_table PRIVATE fathom_common fathom_core fathom_storage)
+target_compile_definitions(fathom_recall_table PRIVATE SIFT1M_FOLDER="${CMAKE_SOURCE_DIR}/data/sift")
