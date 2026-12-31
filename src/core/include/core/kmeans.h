@@ -3,12 +3,19 @@
 
 #include <cstddef>
 #include <random>
+#include <span>
 
 #include "common/dataset.h"
 
 namespace fathom::core {
 
 // Pattern P7 (Functional core).
+// The next two functions only take numbers in and give numbers back.
+
+// The number of the centroid closest to this vector. In a tie, the first one.
+// Always uses L2, because the average is the best middle for L2.
+size_t closest_centroid(std::span<const float> vector, const common::Dataset& centroids);
+
 // One round of k-means. Puts every vector in the group of its closest centroid,
 // then returns the average of each group as its new centroid.
 //

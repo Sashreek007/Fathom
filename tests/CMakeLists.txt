@@ -8,6 +8,7 @@ add_executable(fathom_tests
     unit/dataset_test.cpp
     unit/distance_test.cpp
     unit/fvecs_test.cpp
+    unit/ivf_test.cpp
     unit/kmeans_test.cpp
     unit/recall_test.cpp
     unit/top_k_test.cpp)
