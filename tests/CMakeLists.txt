@@ -5,11 +5,14 @@ add_executable(fathom_tests
     integration/sift1m_test.cpp
     unit/brute_force_test.cpp
     unit/build_config_test.cpp
+    unit/crc32c_test.cpp
     unit/dataset_test.cpp
     unit/distance_test.cpp
     unit/fvecs_test.cpp
+    unit/index_folder_test.cpp
     unit/ivf_test.cpp
     unit/kmeans_test.cpp
+    unit/partition_file_test.cpp
     unit/placement_test.cpp
     unit/recall_test.cpp
     unit/top_k_test.cpp)

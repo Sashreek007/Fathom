@@ -20,7 +20,7 @@ static const common::BuildConfig kNoCopies{.border_copies = 1};
 static const common::Dataset kVectors({1, 1, 7, 5, 9, 5, 1, 3, 4, 2, 8, 8}, 2);
 
 // Checks that a partition holds exactly the vectors with these ids.
-static void expect_partition(const core::Partition& partition,
+static void expect_partition(const common::Partition& partition,
                              const std::vector<common::VectorId>& ids) {
   EXPECT_EQ(partition.ids, ids);
   ASSERT_EQ(partition.vectors.size(), ids.size());
