@@ -13,6 +13,7 @@ add_executable(fathom_tests
     unit/dataset_test.cpp
     unit/distance_test.cpp
     unit/fvecs_test.cpp
+    unit/header_test.cpp
     unit/index_folder_test.cpp
     unit/ivf_test.cpp
     unit/kmeans_test.cpp
@@ -22,8 +23,8 @@ add_executable(fathom_tests
     unit/recall_test.cpp
     unit/top_k_test.cpp
     unit/unique_fd_test.cpp)
-target_link_libraries(fathom_tests PRIVATE fathom_common fathom_core fathom_storage fathom_tools
-                      GTest::gtest_main)
+target_link_libraries(fathom_tests PRIVATE fathom_common fathom_core fathom_net fathom_storage
+                      fathom_tools GTest::gtest_main)
 target_compile_definitions(fathom_tests PRIVATE SIFT1M_FOLDER="${CMAKE_SOURCE_DIR}/data/sift"
                            FATHOM_BUILD="$<TARGET_FILE:fathom-build>")
 add_dependencies(fathom_tests fathom-build)  # one test runs it

@@ -23,7 +23,7 @@ add_library(fathom_storage storage/crc32c.cpp storage/fvecs.cpp storage/index_fo
 target_include_directories(fathom_storage PUBLIC storage/include)
 target_link_libraries(fathom_storage PUBLIC fathom_common)
 
-add_library(fathom_net net/placeholder.cpp)
+add_library(fathom_net net/header.cpp)
 target_include_directories(fathom_net PUBLIC net/include)
 target_link_libraries(fathom_net PUBLIC fathom_common)
 
