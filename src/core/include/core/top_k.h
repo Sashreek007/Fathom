@@ -6,14 +6,11 @@
 #include <vector>
 
 #include "common/ids.h"
+#include "common/neighbor.h"
 
 namespace fathom::core {
 
-// A vector the search looked at, and how far it is from the query.
-struct Neighbor {
-  common::VectorId id;
-  float distance;
-};
+using common::Neighbor;
 
 // Tells the heap how to order two vectors, so the farthest one is on top. In a
 // tie the higher id is on top, so the same search always gives the same answer.

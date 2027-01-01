@@ -5,10 +5,11 @@
 #include <cstddef>
 #include <span>
 
+#include "common/metric.h"
+
 namespace fathom::core {
 
-// The ways to measure how close two vectors are.
-enum class Metric { kL2, kInnerProduct };
+using common::Metric;
 
 // Pattern P5 (Compile-time strategy) and P7 (Functional core).
 // How far apart a and b are. Smaller always means closer, so a search can treat

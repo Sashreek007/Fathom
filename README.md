@@ -129,4 +129,4 @@ To run the lint check yourself:
 scripts/dev.sh bash -c 'cmake -S . -B build/tidy -G Ninja -DCMAKE_CXX_CLANG_TIDY=clang-tidy && cmake --build build/tidy'
 ```
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out. [docs/FORMAT.md](docs/FORMAT.md) explains the files an index is saved in.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is laid out. [docs/FORMAT.md](docs/FORMAT.md) explains the files an index is saved in. [docs/PROTOCOL.md](docs/PROTOCOL.md) explains the messages the servers will send each other.
