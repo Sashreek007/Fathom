@@ -27,3 +27,5 @@ At the Sprint 1 retro we decided to walk through the demo while planning. That's
 ## Daily check-in
 
 **Thu 31 Dec.** Planned the sprint, and started with the messages (SAS-165). The sprint was planned for 28 to 30 December. It now ends on 1 January.
+
+**Fri 1 Jan.** Finished the messages (SAS-165). The protocol is frozen, and a Python program written from `PROTOCOL.md` understands our bytes.
