@@ -9,6 +9,7 @@ add_executable(fathom_tests
     unit/build_config_test.cpp
     unit/build_index_test.cpp
     unit/build_options_test.cpp
+    unit/codec_test.cpp
     unit/crc32c_test.cpp
     unit/dataset_test.cpp
     unit/distance_test.cpp
